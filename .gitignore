@@ -1,0 +1,9 @@
+local/
+runtime/
+target/
+xampp.json
+.idea/
+.vscode/
+*.iml
+*.log
+.env

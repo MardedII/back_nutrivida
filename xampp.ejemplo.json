@@ -1,0 +1,7 @@
+{
+  "puerto": 3306,
+  "base": "nutrivida_ep3",
+  "usuario": "root",
+  "clave": "",
+  "demo": true
+}

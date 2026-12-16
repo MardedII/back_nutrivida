@@ -1,0 +1,13 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>cl.nutrivida</groupId><artifactId>nutrivida</artifactId><version>1.0.0</version></parent>
+  <artifactId>ms-citas</artifactId>
+  <dependencies>
+    <dependency><groupId>cl.nutrivida</groupId><artifactId>comun</artifactId><version>1.0.0</version></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+  </dependencies>
+  <build>
+    <finalName>ms-citas</finalName>
+    <plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins>
+  </build>
+</project>
