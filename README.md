@@ -1,20 +1,16 @@
-# 🥗 NutriVida | Backend
+# NutriVida - Backend
 
 Backend desarrollado con Java y Spring Boot para la Clínica Nutricional NutriVida, ubicada en Temuco, Chile.
 
-El sistema utiliza una arquitectura de cinco microservicios, una base de datos relacional MariaDB y autenticación mediante JSON Web Tokens (JWT).
-
 Proyecto académico correspondiente a la Evaluación Final Transversal de la asignatura Desarrollo FullStack II (DSY1104).
 
----
+## Descripción del proyecto
 
-## 📋 Descripción del proyecto
+El sistema permite gestionar usuarios, pacientes, nutricionistas, citas médicas, fichas clínicas y planes alimenticios.
 
-El backend de NutriVida proporciona los servicios necesarios para gestionar usuarios, pacientes, nutricionistas, citas médicas y fichas clínicas.
+La aplicación utiliza una arquitectura de cinco microservicios que proporcionan servicios API REST, conectados a una base de datos relacional MariaDB mediante XAMPP.
 
-Cada microservicio expone una API REST y se ejecuta de manera independiente. Los servicios comparten una base de datos relacional que permite mantener la integridad de la información y gestionar las sesiones de los usuarios.
-
-## 🚀 Tecnologías utilizadas
+## Tecnologías utilizadas
 
 | Tecnología | Funcionalidad |
 |---|---|
@@ -25,84 +21,39 @@ Cada microservicio expone una API REST y se ejecuta de manera independiente. Los
 | MariaDB | Base de datos relacional |
 | XAMPP | Entorno local de base de datos |
 | JWT | Autenticación mediante tokens |
-| BCrypt | Hash seguro de contraseñas |
+| BCrypt | Protección de contraseñas |
 | Flyway | Migraciones de base de datos |
 | Maven | Gestión de dependencias |
 | Swagger / OpenAPI | Documentación de APIs |
 | JUnit 5 | Pruebas unitarias |
-| Node.js | Iniciador local y pruebas de integración |
+| Node.js | Ejecución de servicios y pruebas de integración |
 
-## 🏗️ Arquitectura del sistema
+## Arquitectura del sistema
 
-```mermaid
-flowchart TD
-    A[Frontend React] --> B[API REST]
+El backend está compuesto por cinco microservicios independientes y un módulo común que centraliza las configuraciones de seguridad, validaciones y manejo de errores.
 
-    B --> C[MS Pacientes - 8081]
-    B --> D[MS Nutricionistas - 8082]
-    B --> E[MS Citas - 8083]
-    B --> F[MS Fichas Clínicas - 8084]
-    B --> G[MS Usuarios y JWT - 8085]
-
-    C --> H[(MariaDB - XAMPP)]
-    D --> H
-    E --> H
-    F --> H
-    G --> H
-```
-
-El frontend consume directamente las API REST de cada microservicio mediante solicitudes HTTP y respuestas JSON.
-
-## 📦 Microservicios
+Cada microservicio dispone de su propio puerto, configuración y endpoints REST.
 
 | Microservicio | Puerto | Responsabilidad |
 |---|---|---|
 | ms-pacientes | 8081 | Gestión de pacientes |
 | ms-nutricionistas | 8082 | Gestión de profesionales, permisos y faltas |
-| ms-citas | 8083 | Agendamiento y gestión de citas |
-| ms-fichas-clinicas | 8084 | Mediciones, historial y planes alimenticios |
-| ms-usuarios | 8085 | Usuarios, roles, autenticación y JWT |
+| ms-citas | 8083 | Gestión de citas médicas |
+| ms-fichas-clinicas | 8084 | Gestión de fichas clínicas y mediciones |
+| ms-usuarios | 8085 | Gestión de usuarios, roles y autenticación JWT |
 
-El módulo `comun` contiene las configuraciones de seguridad, acceso a cuentas, validaciones compartidas y manejo de errores.
-
-## 📁 Estructura del proyecto
-
-```text
-back_nutrivida/
-├── comun/
-│   ├── src/main/java/
-│   ├── src/main/resources/
-│   │   └── db/migration/
-│   │       └── V1__nutrivida.sql
-│   └── pom.xml
-├── ms-pacientes/
-├── ms-nutricionistas/
-├── ms-citas/
-├── ms-fichas-clinicas/
-├── ms-usuarios/
-├── .mvn/
-├── .gitignore
-├── iniciar.mjs
-├── integracion.mjs
-├── xampp.ejemplo.json
-├── mvnw
-├── mvnw.cmd
-├── pom.xml
-└── README.md
-```
-
-## ⚙️ Requisitos previos
+## Requisitos previos
 
 - Java JDK 17 o 21.
 - Node.js 20 o superior.
-- XAMPP con MySQL/MariaDB.
+- XAMPP.
 - Git.
 - Variable de entorno JAVA_HOME configurada.
 - Conexión a internet para descargar las dependencias iniciales.
 
-El proyecto incluye Maven Wrapper y puede ejecutarse localmente sin Docker.
+El proyecto incluye Maven Wrapper y permite su ejecución local sin Docker.
 
-## 💻 Instalación y ejecución
+## Instalación y ejecución
 
 ### 1. Clonar el repositorio
 
@@ -110,13 +61,13 @@ El proyecto incluye Maven Wrapper y puede ejecutarse localmente sin Docker.
 git clone https://github.com/MardedII/back_nutrivida.git
 ```
 
-### 2. Ingresar al proyecto
+### 2. Ingresar al directorio
 
 ```bash
 cd back_nutrivida
 ```
 
-### 3. Comprobar las versiones instaladas
+### 3. Verificar las herramientas instaladas
 
 ```bash
 java -version
@@ -128,11 +79,11 @@ node -v
 
 Abrir XAMPP Control Panel e iniciar el servicio MySQL.
 
-Apache es opcional y permite utilizar phpMyAdmin para administrar la base de datos.
+Para acceder a phpMyAdmin también se debe iniciar Apache.
 
-### 5. Configurar la conexión
+### 5. Configurar la base de datos
 
-Crear el archivo de configuración local desde Git Bash:
+Desde Git Bash ejecutar:
 
 ```bash
 cp xampp.ejemplo.json xampp.json
@@ -150,11 +101,9 @@ Configuración predeterminada:
 }
 ```
 
-Si MySQL utiliza otra contraseña o puerto, modificar los valores correspondientes.
+Si MySQL utiliza una contraseña o un puerto diferente, modificar los datos correspondientes.
 
-Estas credenciales predeterminadas están destinadas exclusivamente al desarrollo local.
-
-### 6. Ejecutar los microservicios
+### 6. Iniciar los microservicios
 
 ```bash
 node iniciar.mjs
@@ -162,33 +111,28 @@ node iniciar.mjs
 
 El iniciador realiza automáticamente las siguientes operaciones:
 
-- Verifica la conexión con MariaDB.
-- Comprueba la disponibilidad de los puertos.
-- Genera las claves de seguridad locales.
-- Descarga las dependencias y compila el proyecto mediante Maven Wrapper.
-- Crea la base de datos si no existe.
-- Ejecuta las migraciones de Flyway.
-- Inicia los cinco microservicios.
-- Genera las cuentas de demostración durante la primera inicialización.
+- Verificación de la conexión con MariaDB.
+- Comprobación de puertos disponibles.
+- Generación de claves de seguridad.
+- Descarga de dependencias.
+- Compilación del proyecto.
+- Creación de la base de datos.
+- Ejecución de migraciones.
+- Inicialización de los cinco microservicios.
+- Creación de usuarios de demostración en una base vacía.
 
-Mantener la terminal abierta mientras se utiliza el sistema.
+Mantener la terminal abierta durante la ejecución del sistema.
 
-Para detener los servicios:
-
-```bash
-Ctrl + C
-```
-
-## 🗄️ Base de datos
+## Base de datos
 
 El sistema utiliza MariaDB mediante XAMPP.
 
-| Configuración | Valor predeterminado |
+| Configuración | Valor |
 |---|---|
 | Servidor | 127.0.0.1 |
 | Puerto | 3306 |
 | Base de datos | nutrivida_ep3 |
-| Usuario | root |
+| Usuario predeterminado | root |
 | Motor | InnoDB |
 | Codificación | utf8mb4 |
 
@@ -198,40 +142,41 @@ El sistema utiliza MariaDB mediante XAMPP.
 |---|---|
 | usuarios | Credenciales, roles y estado de las cuentas |
 | pacientes | Información de pacientes |
-| nutricionistas | Información profesional y especialidades |
-| sesiones | Control y renovación de sesiones |
+| nutricionistas | Información profesional |
+| sesiones | Gestión de sesiones |
 | citas | Reservas y estados de atención |
 | fichas | Mediciones y planes alimenticios |
 | permisos | Solicitudes de permisos laborales |
 | faltas | Registro de ausencias laborales |
 
-La estructura inicial de la base de datos se encuentra en:
+La base de datos se genera automáticamente mediante Flyway.
+
+El archivo de migración inicial se encuentra en:
 
 ```text
 comun/src/main/resources/db/migration/V1__nutrivida.sql
 ```
 
-Flyway ejecuta automáticamente las migraciones pendientes.
-
-Para visualizar la base de datos desde phpMyAdmin, iniciar Apache y acceder a:
+Para acceder a phpMyAdmin:
 
 http://localhost/phpmyadmin
 
-## 🔐 Seguridad y autenticación JWT
+## Seguridad y autenticación JWT
 
 El sistema implementa autenticación mediante Spring Security y JSON Web Tokens.
 
-### Características
+Las principales características de seguridad son:
 
-- Contraseñas protegidas mediante BCrypt.
+- Protección de contraseñas mediante BCrypt.
 - Generación de tokens JWT firmados con HS256.
-- Validación de firma, emisor, audiencia y expiración.
-- Control de acceso basado en roles (RBAC).
+- Validación de firma y expiración.
+- Validación del emisor y audiencia.
+- Control de acceso basado en roles.
 - Renovación automática de tokens.
-- Cookie de renovación HttpOnly y SameSite Strict.
+- Cookies HttpOnly y SameSite Strict.
 - Revocación de sesiones.
 - Protección de endpoints.
-- Configuración CORS para el frontend autorizado.
+- Configuración CORS.
 
 ### Duración de las sesiones
 
@@ -240,31 +185,19 @@ El sistema implementa autenticación mediante Spring Security y JSON Web Tokens.
 | Token de acceso JWT | 15 minutos |
 | Sesión renovable | 8 horas |
 
-### Flujo de autenticación
+### Funcionamiento de la autenticación
 
-```mermaid
-sequenceDiagram
-    participant U as Usuario
-    participant F as Frontend React
-    participant B as Spring Security
-    participant D as MariaDB
-
-    U->>F: Ingresar correo y contraseña
-    F->>B: POST /api/auth/login
-    B->>D: Consultar usuario y credenciales
-    D-->>B: Datos de la cuenta
-    B->>B: Verificar contraseña con BCrypt
-    B-->>F: JWT y cookie de renovación
-    F->>B: Solicitud con Authorization Bearer
-    B->>B: Validar token y permisos
-    B->>D: Procesar operación autorizada
-    D-->>B: Resultado
-    B-->>F: Respuesta JSON
-```
+1. El usuario ingresa su correo y contraseña.
+2. El frontend envía las credenciales al backend.
+3. Spring Security verifica las credenciales mediante BCrypt.
+4. El servidor genera un JWT firmado.
+5. El frontend recibe el token de acceso.
+6. Las solicitudes protegidas incluyen el token en el encabezado HTTP.
+7. El backend verifica la autenticidad del token y los permisos del usuario.
+8. Cuando el token expira, el frontend solicita su renovación.
+9. Al cerrar sesión se revoca el acceso correspondiente.
 
 ### Encabezado de autorización
-
-Las solicitudes protegidas deben incluir el siguiente encabezado HTTP:
 
 ```http
 Authorization: Bearer <TOKEN_JWT>
@@ -274,41 +207,46 @@ Authorization: Bearer <TOKEN_JWT>
 
 | Archivo | Responsabilidad |
 |---|---|
-| Autenticacion.java | Generación, renovación y revocación de tokens |
-| Seguridad.java | Configuración de Spring Security y validación JWT |
-| Cuentas.java | Gestión de usuarios y BCrypt |
-| Reglas.java | Validaciones y autorización por roles |
-| Errores.java | Manejo de excepciones y respuestas HTTP |
+| Autenticacion.java | Generación y renovación de tokens |
+| Seguridad.java | Configuración de Spring Security |
+| Cuentas.java | Gestión de cuentas y contraseñas |
+| Reglas.java | Validaciones y autorización |
+| Errores.java | Manejo de excepciones |
 
-## 👥 Roles del sistema
+## Roles del sistema
 
 ### Administrador
 
-- Administrar usuarios.
+- Registrar usuarios.
+- Editar usuarios.
 - Asignar roles.
 - Activar y desactivar cuentas.
-- Gestionar citas y reprogramaciones.
-- Resolver permisos laborales.
-- Consultar información de gestión.
+- Gestionar citas médicas.
+- Aprobar reprogramaciones.
+- Gestionar permisos y faltas laborales.
+- Consultar información administrativa.
 
 ### Nutricionista
 
 - Consultar su agenda.
-- Confirmar citas asignadas.
+- Confirmar citas.
+- Gestionar pacientes asignados.
 - Registrar mediciones.
-- Crear y actualizar fichas clínicas autorizadas.
-- Registrar planes alimenticios.
+- Crear y actualizar fichas clínicas.
+- Asignar planes alimenticios.
 - Solicitar permisos laborales.
 
 ### Paciente
 
 - Registrarse e iniciar sesión.
-- Solicitar citas.
-- Cancelar y solicitar reprogramaciones.
+- Solicitar citas médicas.
+- Cancelar citas.
+- Solicitar reprogramaciones.
 - Confirmar asistencia.
-- Consultar su historial clínico y planes alimenticios.
+- Consultar su historial de mediciones.
+- Visualizar planes alimenticios.
 
-## 📖 Documentación de APIs con Swagger
+## Documentación de APIs con Swagger
 
 Cada microservicio dispone de documentación interactiva mediante Swagger UI.
 
@@ -320,9 +258,7 @@ Cada microservicio dispone de documentación interactiva mediante Swagger UI.
 | Fichas clínicas | [Swagger 8084](http://localhost:8084/swagger-ui/index.html) |
 | Usuarios y autenticación | [Swagger 8085](http://localhost:8085/swagger-ui/index.html) |
 
-También se puede consultar la especificación OpenAPI de cada servicio mediante `/v3/api-docs`.
-
-## 🔗 Endpoints principales
+## Endpoints principales
 
 ### Autenticación
 
@@ -344,29 +280,36 @@ También se puede consultar la especificación OpenAPI de cada servicio mediante
 | PUT | /api/usuarios/{id} | Actualizar usuario |
 | DELETE | /api/usuarios/{id} | Desactivar usuario |
 
-### Pacientes y nutricionistas
+### Pacientes
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| GET | /api/pacientes | Consultar pacientes autorizados |
+| GET | /api/pacientes | Listar pacientes autorizados |
+| GET | /api/pacientes/{id} | Buscar paciente |
 | POST | /api/pacientes | Crear paciente |
 | PUT | /api/pacientes/{id} | Actualizar paciente |
 | DELETE | /api/pacientes/{id} | Desactivar paciente |
-| GET | /api/nutricionistas | Consultar profesionales |
-| GET | /api/nutricionistas/catalogo | Consultar profesionales activos |
+
+### Nutricionistas
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | /api/nutricionistas | Listar nutricionistas |
+| GET | /api/nutricionistas/{id} | Buscar nutricionista |
 | POST | /api/nutricionistas | Crear nutricionista |
 | PUT | /api/nutricionistas/{id} | Actualizar nutricionista |
 | DELETE | /api/nutricionistas/{id} | Desactivar nutricionista |
+| GET | /api/nutricionistas/catalogo | Consultar profesionales activos |
 
 ### Citas médicas
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| GET | /api/citas | Consultar citas autorizadas |
+| GET | /api/citas | Consultar citas |
 | GET | /api/citas/{id} | Buscar cita |
 | POST | /api/citas | Solicitar cita |
-| PUT | /api/citas/{id} | Modificar solicitud pendiente |
-| PATCH | /api/citas/{id}/accion | Cambiar estado |
+| PUT | /api/citas/{id} | Modificar cita pendiente |
+| PATCH | /api/citas/{id}/accion | Actualizar estado |
 | DELETE | /api/citas/{id} | Cancelar cita |
 | GET | /api/citas/ocupados | Consultar horarios ocupados |
 
@@ -376,64 +319,43 @@ También se puede consultar la especificación OpenAPI de cada servicio mediante
 |---|---|---|
 | GET | /api/fichas-clinicas | Consultar fichas autorizadas |
 | GET | /api/fichas-clinicas/{id} | Buscar ficha |
-| POST | /api/fichas-clinicas | Registrar ficha clínica |
-| PUT | /api/fichas-clinicas/{id} | Actualizar mediciones |
+| POST | /api/fichas-clinicas | Registrar ficha |
+| PUT | /api/fichas-clinicas/{id} | Actualizar ficha |
 | DELETE | /api/fichas-clinicas/{id} | Eliminar ficha con autorización administrativa |
 
-## 📩 Ejemplo de solicitud de autenticación
+## Reglas de negocio
 
-```http
-POST http://localhost:8085/api/auth/login
-Content-Type: application/json
-```
-
-```json
-{
-  "correo": "admin@nutrivida.test",
-  "clave": "REEMPLAZAR_CON_CLAVE_LOCAL"
-}
-```
-
-La respuesta contiene el token JWT, los datos del usuario, el identificador de sesión y el tiempo de expiración.
-
-Para probar los endpoints protegidos desde Swagger, utilizar el botón Authorize e introducir el token obtenido.
-
-## 🧠 Reglas de negocio
-
-- Validación de RUT chileno mediante dígito verificador.
+- Validación de RUT chileno.
 - Validación de correos electrónicos únicos.
 - Validación de teléfonos móviles chilenos.
 - Edad mínima de registro de 14 años.
 - Contraseñas de al menos ocho caracteres.
 - Atención de lunes a viernes.
-- Horarios disponibles entre las 09:00 y las 17:00 horas.
-- Duración de cada consulta de 45 minutos.
-- Restricción de citas duplicadas.
+- Horarios disponibles desde las 09:00 hasta las 17:00 horas.
+- Duración de consultas de 45 minutos.
+- Prevención de reservas duplicadas.
 - Validación de disponibilidad de profesionales.
-- Acceso restringido a información clínica.
+- Restricción de acceso a información clínica.
 - Cálculo automático del índice de masa corporal.
 - Desactivación lógica de usuarios.
-- Revocación de sesiones ante cambios de rol o contraseña.
 
-## 📊 Códigos de respuesta HTTP
+## Códigos de respuesta HTTP
 
-| Código | Significado |
+| Código | Descripción |
 |---|---|
 | 200 | Operación exitosa |
 | 201 | Registro creado correctamente |
 | 204 | Operación completada sin contenido |
 | 400 | Solicitud inválida |
 | 401 | Autenticación requerida o token inválido |
-| 403 | Permisos insuficientes |
+| 403 | Acceso denegado |
 | 404 | Recurso no encontrado |
-| 409 | Conflicto de datos o disponibilidad |
+| 409 | Conflicto de datos |
 | 500 | Error interno del servidor |
 
-## 🧪 Pruebas de software
+## Pruebas de software
 
 ### Pruebas unitarias
-
-Desde Git Bash:
 
 ```bash
 sh mvnw test
@@ -447,7 +369,7 @@ sh mvnw clean verify
 
 ### Pruebas de integración
 
-Con MySQL iniciado y los microservicios detenidos, ejecutar:
+Con MySQL activo y los microservicios detenidos, ejecutar:
 
 ```bash
 node iniciar.mjs --pruebas
@@ -455,66 +377,35 @@ node iniciar.mjs --pruebas
 
 Las pruebas utilizan una base de datos independiente denominada `nutrivida_ep3_pruebas`.
 
-### Resultados verificados durante el desarrollo
+### Resultados verificados
 
 | Tipo de prueba | Resultado |
 |---|---|
 | Pruebas unitarias JUnit | 3 exitosas |
-| Comprobaciones HTTP de integración | 46 exitosas |
-| Especificaciones OpenAPI verificadas | 5 |
+| Comprobaciones HTTP | 46 exitosas |
+| Contratos OpenAPI | 5 verificados |
 
-Las comprobaciones incluyen autenticación, autorización, renovación de tokens, operaciones CRUD, restricciones por roles, disponibilidad de citas y privacidad de fichas clínicas.
+## Consideraciones de seguridad
 
-## 👤 Usuarios de demostración
-
-Durante la primera inicialización de una base vacía se generan las siguientes cuentas cuando la opción demo está habilitada.
-
-| Rol | Correo |
-|---|---|
-| Administrador | admin@nutrivida.test |
-| Paciente | paciente@nutrivida.test |
-| Nutricionista | nutri@nutrivida.test |
-| Nutricionista | nutri2@nutrivida.test |
-
-Las contraseñas iniciales se generan aleatoriamente y se muestran en la terminal durante el arranque.
-
-## ⚠️ Consideraciones de seguridad
-
-El sistema almacena las claves de seguridad locales en:
+Las claves iniciales se generan automáticamente y se almacenan localmente en:
 
 ```text
 local/claves.json
 ```
 
-Este archivo debe mantenerse privado y conservarse entre reinicios para mantener la validez de los tokens vigentes.
+Este archivo debe conservarse entre reinicios y mantenerse fuera del repositorio público.
 
-Los siguientes archivos y directorios se excluyen del repositorio mediante `.gitignore`:
+La configuración del proyecto está destinada al desarrollo académico local.
 
-- local/
-- runtime/
-- target/
-- xampp.json
-- .env
+## Repositorios relacionados
 
-La configuración incluida está destinada al desarrollo académico local. Para un entorno de producción se deben configurar HTTPS, cookies seguras, credenciales restringidas y almacenamiento seguro de secretos.
+- [Frontend NutriVida](https://github.com/MardedII/front_nutrivida)
+- [Backend NutriVida](https://github.com/MardedII/back_nutrivida)
 
-## 🔗 Integración con el frontend
+## Información académica
 
-El frontend se ejecuta de manera predeterminada en:
-
-http://localhost:3000
-
-El backend permite las solicitudes locales autorizadas mediante configuración CORS.
-
-- [Repositorio Frontend](https://github.com/MardedII/front_nutrivida)
-- [Repositorio Backend](https://github.com/MardedII/back_nutrivida)
-
----
-
-## 🎓 Información académica
-
-- **Proyecto:** Clínica Nutricional NutriVida
-- **Asignatura:** Desarrollo FullStack II
-- **Código:** DSY1104
-- **Evaluación:** Evaluación Final Transversal
-- **Año:** 2026
+- Proyecto: Clínica Nutricional NutriVida.
+- Asignatura: Desarrollo FullStack II.
+- Código: DSY1104.
+- Evaluación: Evaluación Final Transversal.
+- Año: 2026.
