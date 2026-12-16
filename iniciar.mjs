@@ -8,6 +8,8 @@ import { setTimeout as pausa } from 'node:timers/promises';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const pruebas = process.argv.includes('--pruebas');
+const demoLocal = process.argv.includes('--demo');
+if (demoLocal && pruebas) throw new Error('Ejecuta --demo y --pruebas por separado.');
 const config = JSON.parse(
   readFileSync(existsSync('xampp.json') ? 'xampp.json' : 'xampp.ejemplo.json', 'utf8'),
 );
@@ -15,8 +17,15 @@ if (pruebas) {
   config.base = 'nutrivida_ep3_pruebas';
   config.demo = true;
 }
+// La defensa usa una base local propia y nunca toma la URL de la instalación habitual.
+if (demoLocal) {
+  config.base = 'nutrivida_demo';
+  config.demo = true;
+  if (!Number.isInteger(Number(config.puerto)) || Number(config.puerto) < 1 || Number(config.puerto) > 65535)
+    throw new Error('Revisa el puerto de MySQL en xampp.json.');
+}
 const db =
-  (!pruebas && process.env.DB_URL) ||
+  (!pruebas && !demoLocal && process.env.DB_URL) ||
   'jdbc:mariadb://127.0.0.1:' + config.puerto + '/' + config.base + '?createDatabaseIfNotExist=true';
 const url = new URL(db.slice(5));
 const base = Number(process.env.API_BASE || 8080);
@@ -87,6 +96,13 @@ async function iniciar() {
     writeFileSync(ruta, JSON.stringify(claves, null, 2), { mode: 0o600, flag: 'wx' });
   }
   const claves = JSON.parse(readFileSync(ruta, 'utf8'));
+  const cuentas = demoLocal
+    ? { ADMIN_PASSWORD: 'Admin1234!', DEMO_PASSWORD: 'Nutri1234!', PACIENTE_PASSWORD: 'Paciente1234!' }
+    : {
+        ADMIN_PASSWORD: claves.ADMIN_PASSWORD,
+        DEMO_PASSWORD: config.demo ? claves.DEMO_PASSWORD : '',
+        PACIENTE_PASSWORD: config.demo ? claves.DEMO_PASSWORD : '',
+      };
   const env = {
     ...process.env,
     DB_URL: db,
@@ -113,10 +129,7 @@ async function iniciar() {
     const args = fuente
       ? ['-jar', nombre + '/target/' + nombre + '.jar']
       : ['-cp', 'runtime/' + nombre + delimiter + 'runtime/lib/*', 'cl.nutrivida.Aplicacion'];
-    const cred =
-      i === 5
-        ? { ADMIN_PASSWORD: claves.ADMIN_PASSWORD, DEMO_PASSWORD: config.demo ? claves.DEMO_PASSWORD : '' }
-        : {};
+    const cred = i === 5 ? { ...cuentas, NUTRI_DEMO_LOCAL: String(demoLocal) } : {};
     ejecutar(
       nombre,
       'java',
@@ -146,12 +159,15 @@ async function iniciar() {
     if (apagando) return;
     console.log('\nNutriVida: http://localhost:' + web + '/login');
   }
-  console.log('Cuentas iniciales. Guarda las claves en privado.');
-  console.log('admin@nutrivida.test   ' + claves.ADMIN_PASSWORD);
-  if (config.demo)
-    console.log(
-      'paciente@nutrivida.test, nutri@nutrivida.test, nutri2@nutrivida.test   ' + claves.DEMO_PASSWORD,
-    );
+  if (demoLocal) {
+    console.log('DEMO LOCAL · Base nutrivida_demo. Usa solo datos ficticios.');
+  }
+  console.log('Claves iniciales. Los cambios de contraseña se conservan al reiniciar.');
+  console.log('admin@nutrivida.test   ' + cuentas.ADMIN_PASSWORD);
+  if (config.demo) {
+    console.log('nutri@nutrivida.test, nutri2@nutrivida.test   ' + cuentas.DEMO_PASSWORD);
+    console.log('paciente@nutrivida.test   ' + cuentas.PACIENTE_PASSWORD);
+  }
   console.log('Mantén esta ventana abierta. Ctrl+C para detener.');
 }
 iniciar().catch((e) => {

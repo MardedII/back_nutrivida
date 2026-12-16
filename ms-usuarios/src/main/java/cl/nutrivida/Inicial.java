@@ -21,6 +21,12 @@ public class Inicial implements ApplicationRunner {
   @Value("${DEMO_PASSWORD:}")
   private String demo;
 
+  @Value("${PACIENTE_PASSWORD:}")
+  private String paciente;
+
+  @Value("${NUTRI_DEMO_LOCAL:false}")
+  private boolean demoLocal;
+
   public Inicial(JdbcTemplate db, Cuentas cuentas) {
     this.db = db;
     this.cuentas = cuentas;
@@ -28,9 +34,13 @@ public class Inicial implements ApplicationRunner {
 
   @Transactional
   public void run(ApplicationArguments args) {
+    if (demoLocal && !"nutrivida_demo".equals(db.queryForObject("SELECT DATABASE()", String.class)))
+      throw new IllegalStateException("La demo solo admite la base local nutrivida_demo");
     if (db.queryForObject("SELECT COUNT(*) FROM usuarios", Integer.class) > 0) return;
-    if (admin.length() < 12)
-      throw new IllegalArgumentException("Configure ADMIN_PASSWORD de 12 o más caracteres");
+    int minimo = demoLocal ? 10 : 12;
+    if (admin.length() < minimo)
+      throw new IllegalArgumentException(
+          "Configure ADMIN_PASSWORD de " + minimo + " o más caracteres");
     crear("Administración Local", "admin", "admin", "100000008", admin, null, null);
     if (demo.isBlank()) return;
     crear(
@@ -49,7 +59,14 @@ public class Inicial implements ApplicationRunner {
         demo,
         "Nutrición deportiva",
         "/img/2nutri.png");
-    crear("Ana Pérez", "paciente", "paciente", "100000032", demo, null, null);
+    crear(
+        "Ana Pérez",
+        "paciente",
+        "paciente",
+        "100000032",
+        paciente.isBlank() ? demo : paciente,
+        null,
+        null);
   }
 
   private void crear(
