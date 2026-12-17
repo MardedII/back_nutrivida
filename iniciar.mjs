@@ -111,7 +111,9 @@ async function iniciar() {
     JWT_SECRET: claves.JWT_SECRET,
     FRONTEND_ORIGINS: 'http://localhost:' + web + ',http://127.0.0.1:' + web,
   };
-  const fuente = process.argv.includes('--fuente') || !existsSync('runtime/lib');
+  // Una actualización parcial sobre el código fuente puede traer solamente la biblioteca común.
+  const fuente = process.argv.includes('--fuente') || !existsSync('runtime/lib')
+    || !existsSync('runtime/ms-pacientes/cl/nutrivida/Aplicacion.class');
   if (fuente) {
     console.log('Compilando con Maven Wrapper...');
     const win = process.platform === 'win32';
@@ -157,7 +159,7 @@ async function iniciar() {
     ejecutar('frontend', process.execPath, ['../frontend/servir.mjs'], process.env);
     await esperar(web);
     if (apagando) return;
-    console.log('\nNutriVida: http://localhost:' + web + '/login');
+    console.log('\nNutriVida: http://localhost:' + web + '/');
   }
   if (demoLocal) {
     console.log('DEMO LOCAL · Base nutrivida_demo. Usa solo datos ficticios.');

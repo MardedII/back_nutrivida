@@ -99,6 +99,14 @@ assert.ok(
   (await api(3, 'citas/ocupados?nutricionistaId=' + id + '&fecha=' + dia, 'GET', null, p)).includes('11:00'),
 );
 console.log('OK · registro, cambios de cuenta, reserva, conflicto y reprogramación');
+const baja = (u, quien = admin, estado = 204, rol = u.rol) =>
+  api(5, 'usuarios/' + u.id + '/definitivo?rol=' + rol, 'DELETE', null, quien, estado);
+await baja(admin.usuario, admin, 400);
+await baja(admin.usuario, p, 403);
+await baja(paciente, admin, 409, 'nutricionista');
+await baja(paciente, admin, 409);
+await baja(nutri.usuario, admin, 409);
+assert.equal((await api(5, 'auth/me', 'GET', null, p)).id, paciente.id);
 const control = {
   pacienteId: paciente.id,
   pesoKg: 72,
@@ -138,4 +146,29 @@ const falta = await api(
 );
 await api(2, 'nutricionistas/faltas/' + falta.id, 'DELETE', null, admin, 204);
 console.log('OK · aislamiento clínico, IMC, desactivación, permisos y faltas');
+await baja(paciente);
+await baja(paciente, admin, 404);
+await api(5, 'usuarios/' + paciente.id, 'GET', null, admin, 404);
+const historial = await api(3, path, 'GET', null, admin);
+assert.equal(historial.paciente, 'Paciente eliminado #' + paciente.id);
+assert.equal(historial.correoPaciente, '');
+assert.equal(historial.estado, 'Cancelada');
+const personal = await api(5, 'usuarios', 'POST',
+  { ...datos, rol: 'nutricionista', especialidad: 'Deporte' }, admin, 201);
+assert.notEqual(personal.id, paciente.id);
+const activo = await login(datos.correo, datos.clave);
+const segunda = await login(datos.correo, datos.clave);
+await baja(personal, null, 401);
+await baja(personal, otro, 403);
+await baja(personal);
+await api(3, 'citas', 'GET', null, activo, 401);
+await api(5, 'auth/me', 'GET', null, segunda, 401);
+await api(5, 'auth/refresh', 'POST', {}, activo, 401);
+await api(5, 'auth/login', 'POST', {correo:datos.correo,clave:datos.clave}, null, 401);
+await api(5, 'usuarios/' + personal.id, 'GET', null, admin, 404);
+assert.ok(!(await api(5, 'usuarios', 'GET', null, admin)).some(u => u.id === personal.id));
+assert.ok(!(await api(2, 'nutricionistas/catalogo', 'GET', null, admin)).some(u => u.id === personal.id));
+const suplente = await api(5, 'usuarios', 'POST', datos, admin, 201);
+await baja(suplente);
+console.log('OK · borrado permanente, historial, rol, autoprotección y revocación de todas las sesiones');
 console.log(n + ' respuestas HTTP verificadas y 5 especificaciones Swagger.');

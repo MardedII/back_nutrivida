@@ -22,7 +22,7 @@ public class Nutricionistas extends Directorio {
   public java.util.List<Profesional> catalogo() {
     return db.query(
         """
-SELECT u.id,u.nombre,n.especialidad,n.imagen FROM usuarios u JOIN nutricionistas n ON n.id=u.id
+SELECT u.id,u.nombre,n.especialidad,n.imagen FROM usuarios u JOIN nutricionistas n ON n.usuario_id=u.id
 WHERE u.activo AND u.rol='nutricionista' ORDER BY u.id
 """,
         (r, i) -> new Profesional(r.getLong(1), r.getString(2), r.getString(3), r.getString(4)));

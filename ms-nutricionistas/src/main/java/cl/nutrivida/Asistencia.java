@@ -50,10 +50,13 @@ public class Asistencia {
       String motivo,
       LocalDateTime fechaRegistro) {}
 
-  private static final String PERMISOS =
-      "SELECT a.*,u.nombre,u.correo FROM permisos a JOIN usuarios u ON u.id=a.nutricionista_id";
-  private static final String FALTAS =
-      "SELECT a.*,u.nombre,u.correo FROM faltas a JOIN usuarios u ON u.id=a.nutricionista_id";
+  private static final String HISTORIAL =
+      """
+      SELECT a.*,COALESCE(u.nombre,CONCAT('Exprofesional #',a.nutricionista_id)) nombre,
+        COALESCE(u.correo,'') correo FROM %s a LEFT JOIN usuarios u ON u.id=a.nutricionista_id
+      """;
+  private static final String PERMISOS = HISTORIAL.formatted("permisos");
+  private static final String FALTAS = HISTORIAL.formatted("faltas");
   private final JdbcTemplate db;
 
   public Asistencia(JdbcTemplate db) {

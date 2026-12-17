@@ -44,8 +44,10 @@ public class Fichas {
   private static final String SELECT =
       """
       SELECT f.*,ROUND(f.peso_kg*10000/(f.talla_cm*f.talla_cm),1) imc,
-        p.nombre paciente,n.nombre nutricionista FROM fichas f
-      JOIN usuarios p ON f.paciente_id=p.id JOIN usuarios n ON f.nutricionista_id=n.id
+        COALESCE(p.nombre,CONCAT('Paciente eliminado #',f.paciente_id)) paciente,
+        COALESCE(n.nombre,CONCAT('Exprofesional #',f.nutricionista_id)) nutricionista
+      FROM fichas f LEFT JOIN usuarios p ON f.paciente_id=p.id
+      LEFT JOIN usuarios n ON f.nutricionista_id=n.id
       """;
   private static final String ASIGNADO =
       """
@@ -113,6 +115,12 @@ public class Fichas {
     permitir(admin() || es("nutricionista"));
     validar(!admin() || d.nutricionistaId() != null, "Indica el profesional a cargo");
     long nutri = admin() ? d.nutricionistaId() : actor();
+    var cuentas = db.queryForList(
+        """
+        SELECT id FROM usuarios WHERE activo AND ((id=? AND rol='paciente')
+          OR (id=? AND rol='nutricionista')) ORDER BY id FOR UPDATE
+        """, Long.class, d.pacienteId(), nutri);
+    disponible(cuentas.size() == 2, "El paciente y el profesional deben estar activos");
     permitir(
         db.queryForObject(
             """

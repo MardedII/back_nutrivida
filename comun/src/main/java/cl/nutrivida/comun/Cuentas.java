@@ -49,8 +49,8 @@ public class Cuentas {
       SELECT u.id,u.nombre,u.rut,u.correo,u.telefono,u.rol,u.activo,
         COALESCE(p.id,n.id) perfil_id,p.fecha_nac,p.genero,n.especialidad,n.imagen,
         u.fecha_creacion,u.fecha_actualizacion
-      FROM usuarios u LEFT JOIN pacientes p ON u.id=p.id AND u.rol='paciente'
-      LEFT JOIN nutricionistas n ON u.id=n.id AND u.rol='nutricionista'
+      FROM usuarios u LEFT JOIN pacientes p ON u.id=p.usuario_id AND u.rol='paciente'
+      LEFT JOIN nutricionistas n ON u.id=n.usuario_id AND u.rol='nutricionista'
       """;
   private final JdbcTemplate db;
   private final RowMapper<Usuario> mapper = new DataClassRowMapper<>(Usuario.class);
@@ -202,22 +202,78 @@ public class Cuentas {
     if ("paciente".equals(rol))
       db.update(
           """
-          INSERT INTO pacientes(id,fecha_nac,genero) VALUES(?,?,?)
+          INSERT INTO pacientes(id,usuario_id,fecha_nac,genero) VALUES(?,?,?,?)
           ON DUPLICATE KEY UPDATE fecha_nac=VALUES(fecha_nac),genero=VALUES(genero)
           """,
+          id,
           id,
           d.fechaNac(),
           d.genero().trim());
     if ("nutricionista".equals(rol))
       db.update(
           """
-          INSERT INTO nutricionistas(id,especialidad,imagen) VALUES(?,?,?)
+          INSERT INTO nutricionistas(id,usuario_id,especialidad,imagen) VALUES(?,?,?,?)
           ON DUPLICATE KEY UPDATE especialidad=VALUES(especialidad),imagen=VALUES(imagen)
           """,
+          id,
           id,
           d.especialidad().trim(),
           limpiar(d.imagen()));
     return buscar(id);
+  }
+
+  @Transactional
+  public void eliminarDefinitivo(long id, String rolEsperado) {
+    permitir(admin());
+    long solicitante = actor();
+    validar(id != solicitante, "No puedes eliminar tu propia cuenta");
+
+    // Bloquear en orden y volver a verificar al administrador evita bajas recíprocas.
+    var roles = new HashMap<Long, String>();
+    db.query(
+        "SELECT id,rol,activo FROM usuarios WHERE id IN (?,?) ORDER BY id FOR UPDATE",
+        rs -> {
+          long usuario = rs.getLong("id");
+          if (usuario != solicitante || rs.getBoolean("activo"))
+            roles.put(usuario, rs.getString("rol"));
+        },
+        solicitante,
+        id);
+    permitir("admin".equals(roles.get(solicitante)));
+    if (!roles.containsKey(id))
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "La cuenta ya no existe");
+    disponible(roles.get(id).equals(rolEsperado), "El rol cambió. Vuelve a revisar la cuenta");
+    disponible(
+        db.queryForObject(
+            """
+            SELECT COUNT(*) FROM citas WHERE (paciente_id=? OR nutricionista_id=?)
+            AND estado IN ('Confirmada','Pendiente','Reprogramación solicitada')
+            """,
+            Integer.class,
+            id,
+            id) == 0,
+        "Primero cancela o finaliza las citas abiertas de esta cuenta en Gestión de Solicitudes y Citas.");
+
+    db.update("DELETE FROM sesiones WHERE usuario_id=?", id);
+    // Una cuenta puede haber tenido ambos roles. Solo se mantiene la referencia
+    // de un perfil si existen registros que dependen de ella.
+    db.update(
+        """
+        DELETE FROM pacientes WHERE usuario_id=?
+        AND NOT EXISTS (SELECT 1 FROM citas WHERE paciente_id=pacientes.id)
+        AND NOT EXISTS (SELECT 1 FROM fichas WHERE paciente_id=pacientes.id)
+        """, id);
+    db.update(
+        """
+        DELETE FROM nutricionistas WHERE usuario_id=?
+        AND NOT EXISTS (SELECT 1 FROM citas WHERE nutricionista_id=nutricionistas.id)
+        AND NOT EXISTS (SELECT 1 FROM fichas WHERE nutricionista_id=nutricionistas.id)
+        AND NOT EXISTS (SELECT 1 FROM permisos WHERE nutricionista_id=nutricionistas.id)
+        AND NOT EXISTS (SELECT 1 FROM faltas WHERE nutricionista_id=nutricionistas.id)
+        """, id);
+    db.update("UPDATE pacientes SET fecha_nac=NULL,genero=NULL WHERE usuario_id=?", id);
+    db.update("UPDATE nutricionistas SET especialidad=NULL,imagen=NULL WHERE usuario_id=?", id);
+    db.update("DELETE FROM usuarios WHERE id=?", id);
   }
 
   @Transactional

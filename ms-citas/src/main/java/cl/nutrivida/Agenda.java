@@ -55,8 +55,11 @@ public class Agenda {
 
   private static final String SELECT =
       """
-      SELECT c.*,p.nombre paciente,p.correo correo_paciente,n.nombre nutricionista
-      FROM citas c JOIN usuarios p ON c.paciente_id=p.id JOIN usuarios n ON c.nutricionista_id=n.id
+      SELECT c.*,COALESCE(p.nombre,CONCAT('Paciente eliminado #',c.paciente_id)) paciente,
+        COALESCE(p.correo,'') correo_paciente,
+        COALESCE(n.nombre,CONCAT('Exprofesional #',c.nutricionista_id)) nutricionista
+      FROM citas c LEFT JOIN usuarios p ON c.paciente_id=p.id
+      LEFT JOIN usuarios n ON c.nutricionista_id=n.id
       """;
   private static final RowMapper<Cita> mapper =
       (r, i) -> {
